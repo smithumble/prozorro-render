@@ -1,0 +1,189 @@
+<section style="page-break-before: always;">
+    <div style="text-align: right; font-weight: bold;">
+        <p>ДОДАТОК № {{ appendix_number }}</p>
+        <p>
+            До Договору про закупівлю № 
+            {{ 
+                contract.contractID | 
+                html_tag("u") | 
+                default("______________") 
+            }}
+        </p>
+        <p>
+            {{ 
+                contract.dateSigned | 
+                format_date("«%d» %B %Y року") | 
+                html_tag("u") | 
+                default("«__» __________ 20__ року") 
+            }}
+        </p>
+    </div>
+    <p></p>
+</section>
+
+{# Find related award #}
+{% set award = tender.awards | selectattr("id", "equalto", contract.awardID) | list | first %}
+
+{# Find related bid #}
+{% set bid = tender.bids | selectattr("id", "equalto", award.bid_id) | list | first %}
+
+{# Define guarantee return requirement titles #}
+{% set guarantee_classification_ids = [
+    "CRITERION.OTHER.CONTRACT.GUARANTEE",
+] %}
+
+{# Extract guarantee requirement responses #}
+{% set guarantee_responses = bid.requirementResponses | 
+    selectattr("classification.id", "in", guarantee_classification_ids) | 
+    list %}
+
+<section>
+    <h2>ЗАБЕЗПЕЧЕННЯ ВИКОНАННЯ ДОГОВОРУ ПРО ЗАКУПІВЛЮ</h2>
+    <p>1. Постачальник зобов'язаний надати забезпечення виконання Договору про закупівлю у повній мірі до моменту укладення Договору, якщо менший строк не було передбачено тендерною документацією.</p>
+    
+    {# Define guarantee type requirement titles #}
+    {% set guarantee_type_titles = [
+        "Форма забезпечення", 
+        "Форма забезпечення - (текст вказати замовником)"
+    ] %}
+    
+    {# Extract guarantee type requirement responses #}
+    {% set guarantee_type_responses = guarantee_responses | 
+        selectattr("requirement.title", "in", guarantee_type_titles) | 
+        list %}
+    
+    {# Build guarantee type requirement values list #}
+    {% set guarantee_type_values = [] %}
+    {% for response in guarantee_type_responses %}
+        {% if response["values"] is defined and response["values"] is iterable %}
+            {% set _ = guarantee_type_values.append(response["values"] | join(", ")) %}
+        {% elif response["value"] is defined %}
+            {% set _ = guarantee_type_values.append(response["value"]) %}
+        {% endif %}
+    {% endfor %}
+    
+    {# Check if financial institution guarantee is specified #}
+    {% set has_financial_institution_guarantee = "Гарантія фінансової установи" in guarantee_type_values %}
+    <p>
+        2. Забезпечення виконання Договору про закупівлю надається Постачальником 
+        {% if bid %}
+            {% if has_financial_institution_guarantee %}
+                {{ "у формі гарантії фінансової установи" | html_tag("u") }}.
+            {% else %}
+                {{ "в іншій формі, що обирається Замовником" | html_tag("u") }}.
+            {% endif %}
+        {% else %}
+            ______________________________________ (у формі гарантії фінансової установи/в іншій формі, що обирається Замовником).
+        {% endif %}
+    </p>
+    
+    {# Define guarantee percentage requirement titles #}
+    {% set guarantee_percentage_titles = [
+        "Сума забезпечення виконання Договору про закупівлю становить % від ціни цього Договору про закупівлю",
+    ] %}
+
+    {# Extract guarantee percentage requirement responses #}
+    {% set guarantee_percentage_responses = guarantee_responses | 
+        selectattr("requirement.title", "in", guarantee_percentage_titles) | 
+        list %}
+
+    {# Build guarantee percentage requirement values list #}
+    {% set guarantee_percentage_values = [] %}
+    {% for response in guarantee_percentage_responses %}
+        {% if response["values"] is defined and response["values"] is iterable %}
+            {% set _ = guarantee_percentage_values.append(response["values"] | join(", ")) %}
+        {% elif response["value"] is defined %}
+            {% set _ = guarantee_percentage_values.append(response["value"]) %}
+        {% endif %}
+    {% endfor %}
+
+    {# Build final guarantee percentage value #}
+    {% set guarantee_percentage_value = guarantee_percentage_values | join(", ") or Undefined %}
+
+    <p>
+        3. Забезпечення виконання Договору про закупівлю надається Постачальником на суму, що становить 
+        {{ 
+            guarantee_percentage_value | 
+            html_tag("u") | 
+            default("___") 
+        }}% 
+        від ціни цього Договору про закупівлю.
+    </p>
+    <p>4. Усі витрати, пов'язані з наданням забезпечення, здійснюються за рахунок Постачальника.</p>
+    <p>5. В разі надання забезпечення у формі гарантії фінансової установи, застосовуються наступні умови:</p>
+    <p>5.1. Надана Постачальником в якості забезпечення виконання Договору гарантія повинна свідчити про безумовний та безвідкличний обов'язок фінансової установи сплатити, відповідно до умов гарантії, на користь Замовника суму забезпечення у разі невиконання та/або неналежного виконання Постачальником цього Договору про закупівлю.</p>
+    <p>5.2. Форма та зміст банківської гарантії повинні відповідати вимогам Положення про порядок здійснення банками операцій за гарантіями в національній та іноземних валютах, затвердженого постановою Правління Національного банку України від 15.12.2004 № 639, зареєстрованого в Міністерстві юстиції України 13.01.2005 за № 41/10321, а також вимогам, що були визначені тендерною документацією.</p>
+
+    {# Define guarantee period requirement titles #}
+    {% set guarantee_period_titles = [
+        "Строк дії гарантії перевищує строк дії Договору про закупівлю на",
+        "Строк дії гарантії повинен перевищувати строк дії цього Договору про закупівлю не менше ніж",
+    ] %}
+
+    {# Extract guarantee period requirement responses #}
+    {% set guarantee_period_responses = guarantee_responses | 
+        selectattr("requirement.title", "in", guarantee_period_titles) | 
+        list %}
+
+    {# Build guarantee period requirement values list #}
+    {% set guarantee_period_values = [] %}
+    {% for response in guarantee_period_responses %}
+        {% if response["values"] is defined and response["values"] is iterable %}
+            {% set _ = guarantee_period_values.append(response["values"] | first ) %}
+        {% elif response["value"] is defined %}
+            {% set _ = guarantee_period_values.append(response["value"]) %}
+        {% endif %}
+    {% endfor %}
+
+    {# Build final guarantee period value #}
+    {% set guarantee_period_value = guarantee_period_values | first or Undefined %}
+
+    <p>
+        5.3. Строк дії гарантії повинен перевищувати строк дії цього Договору про закупівлю не менше ніж на 
+        {{ 
+            guarantee_period_value | 
+            html_tag("u") | 
+            default("___") 
+        }} ({{ 
+            guarantee_period_value | 
+            format_int_text | 
+            html_tag("u") | 
+            default("________________") 
+        }}) календарних днів.
+    </p>
+    <p>5.4. Якщо протягом строку дії цього Договору фінансова установа, що видала гарантію, буде визначена у встановленому законодавством порядку неплатоспроможною та/або припинена/ліквідована, Постачальник зобов'язаний перевипустити гарантію в іншій фінансовій установі на умовах, визначених цим Договором та/або угодою про внесення забезпечення між Замовником і Постачальником, у строк, що не перевищує 10 (десять) календарних днів з моменту публікації рішення про віднесення фінансової установи до категорії неплатоспроможних та/або її припинення/ліквідації на офіційному сайті Національного банку України https://www.bank.gov.ua. У випадку нездійснення перевипуску гарантії фінансової установи у визначені цим пунктом строки з Постачальника стягується штраф у розмірі 20% ціни цього Договору. Перевипуску гарантії фінансової установи у визначені цим пунктом строки з Постачальника стягується штраф у розмірі 20% ціни цього Договору.</p>
+
+    {# Build guarantee custom text #}
+    {% set guaranty_custom_text = guarantee_responses | 
+        selectattr("value", "defined") | 
+        selectattr("value", "boolean") | 
+        selectattr("value", "equalto", true) | 
+        map(attribute="requirement.title") | 
+        list | 
+        first %}
+
+    {% if guaranty_custom_text or not contract %}
+        <p>
+            5.5. 
+            {{ 
+                guaranty_custom_text | 
+                html_tag("u") | 
+                default(
+                    "____________________________________________________________________________ " +
+                    "________________________________________________ (інші умови, визначені Замовником)"
+                ) 
+            }}
+        </p>
+    {% endif %}
+    
+    <p>6. Забезпечення виконання зобов'язань повертається Постачальнику у випадках, передбачених ч. 2 ст. 27 Закону, а також в разі розірвання Договору за згодою Сторін за умови відсутності претензій Замовника до виконання Постачальником Договору, протягом 5 (п’яти) календарних днів з дня настання відповідних обставин та отримання Замовником відповідного запиту від Постачальника.</p>
+    <p>7. У разі невиконання та/або неналежного виконання Договору Постачальником, забезпечення виконання Договору про закупівлю йому не повертається.</p>
+    <p>8. Неповернення Постачальнику забезпечення виконання Договору про закупівлю у зв'язку з невиконанням та/або неналежним виконанням не звільняє його від відповідальності, передбаченої цим Договором, якщо Сторони не погодили інше в цьому Додатку.</p>
+    <p></p>
+</section>
+
+<section>
+    <p></p>
+    {% include "partials/contacts.html" %}
+    <p></p>
+</section>

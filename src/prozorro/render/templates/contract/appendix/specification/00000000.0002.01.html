@@ -1,0 +1,174 @@
+<section style="page-break-before: always;">
+    <div style="text-align: right; font-weight: bold;">
+        <p>ДОДАТОК № {{ appendix_number }}</p>
+        <p>
+            До Договору про закупівлю № 
+            {{ 
+                contract.contractID| 
+                html_tag("u") | 
+                default("______________") 
+            }}
+        </p>
+        <p>
+            {{ 
+                contract.dateSigned | 
+                format_date("«%d» %B %Y року") | 
+                html_tag("u") | 
+                default("«__» __________ 20__ року") 
+            }}
+        </p>
+    </div>
+    <p></p>
+</section>
+
+<section>
+    <h2>СПЕЦИФІКАЦІЯ</h2>
+    <table>
+        <tr>
+            <th>Найменування товару</th>
+            <th>Кількість</th>
+            <th>Інформація про тару (за наявності)</th>
+            <th>Ціна за 1 одиницю, грн.</th>
+            <th>Загальна ціна, грн.</th>
+        </tr>
+        {% for item in contract.get("items") or [{}] * 4 %}
+            <tr>
+                <td>
+                    {{ 
+                        item.description | 
+                        default("") 
+                    }}
+                </td>
+                <td>
+                    {{ 
+                        item.quantity | 
+                        format_quantity | 
+                        default("") 
+                    }}
+                </td>
+                <td>
+                    {{ 
+                        item.unit.name | 
+                        default("") 
+                    }}
+                </td>
+                <td>
+                    {{ 
+                        item.unit.value.amount | 
+                        format_amount | 
+                        default("")
+                    }}
+                </td>
+                <td>
+                        {{ 
+                            (
+                                item.quantity and 
+                                item.unit.value.amount and 
+                                item.quantity * item.unit.value.amount
+                            ) | 
+                            format_amount | 
+                            default("")
+                        }}
+                </td>
+            </tr>
+        {% endfor %}
+        {% if contract.value.valueAddedTaxIncluded or not contract %}
+            <tr>
+                <td colspan="4">ПДВ, грн</td>
+                <td>
+                    {{ 
+                        (
+                            contract.value.currency and
+                            contract.value.currency == "UAH" and
+                            contract.value.amount and
+                            contract.value.amountNet and
+                            contract.value.amount - contract.value.amountNet
+                        ) |
+                        format_amount | 
+                        default("")
+                    }}
+                </td>
+            </tr>
+        {% endif %}
+        <tr>
+            <td colspan="4">Загальна ціна, грн</td>
+            <td>
+                {{ 
+                    (
+                        contract.value.currency and
+                        contract.value.currency == "UAH" and
+                        contract.value.amount
+                    ) |
+                    format_amount | 
+                    default("")
+                }}
+            </td>
+        </tr>
+    </table>
+    <p></p>
+    <p>1. Адреса (місце) поставки товарів:</p>
+    <table>
+        <tr>
+            <th>Найменування Товару</th>
+            <th>Адреса поставки</th>
+        </tr>
+        {% for item in contract.get("items") or [{}] * 4 %}
+            <tr>
+                <td>
+                    {{ 
+                        item.description| 
+                        default("") 
+                    }}
+                </td>
+                <td>
+                    {{ 
+                        item.deliveryAddress | 
+                        format_full_address | 
+                        default("") 
+                    }}
+                </td>
+            </tr>
+        {% endfor %}
+    </table>
+    <p></p>
+    {% set has_attributes = contract.get("items") | selectattr("attributes") | list | length > 0 %}
+    {% if has_attributes or not contract %}
+        <p>2. Інформація про технічні характеристики:</p>
+        <table> 
+            {% for item in contract.get("items") or [{"attributes": [{}, {}]}] * 4 %}
+                <tr>
+                    <th colspan="2">
+                        {{ 
+                            item.description 
+                        }}
+                    </th>
+                </tr>
+                {% for attribute in item.attributes %}
+                <tr>
+                    <td>
+                        {{ attribute.name }}
+                        {% if attribute.unit.name %}
+                            ({{ attribute.unit.name }})
+                        {% endif %}
+                    </td>
+                    <td>
+                        {{ 
+                            (attribute.get("values") or [attribute.get("value")]) | 
+                            map("format_boolean_yes_no") | 
+                            join(", ") | 
+                            default("")
+                        }}
+                    </td>
+                </tr>
+                {% endfor %}
+            {% endfor %}
+        </table>
+    {% endif %}
+    <p></p>
+</section>
+
+<section>
+    <p></p>
+    {% include "partials/contacts.html" %}
+    <p></p>
+</section>

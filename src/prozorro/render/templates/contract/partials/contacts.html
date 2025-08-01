@@ -1,0 +1,147 @@
+<table>
+    <tr>
+        <th style="width: 50%; text-align: center;">ПОСТАЧАЛЬНИК</th>
+        <th style="width: 50%; text-align: center;">ЗАМОВНИК</th>
+    </tr>
+    <tr>
+        <td>
+            Назва Постачальника: 
+            {{
+                contract.suppliers[0].name | 
+                default("<p></p>")
+            }}
+        </td>
+        <td>
+            Назва Замовника: 
+            {{
+                contract.buyer.name | 
+                default("<p></p>")
+            }}
+        </td>
+    </tr>
+    <tr>
+        <td>
+            Місцезнаходження: 
+            {{
+                contract.suppliers[0].address | 
+                format_full_address | 
+                default("<p></p>")
+            }}
+        </td>
+        <td>
+            Місцезнаходження: 
+            {{
+                contract.buyer.address | 
+                format_full_address | 
+                default("<p></p>")
+            }}
+        </td>
+    </tr>
+    <tr>
+        <td>
+            Адреса для листування:
+            {{
+                contract.suppliers[0].signerInfo.email | 
+                default("<p></p>")
+            }}
+        </td>
+        <td>
+            Адреса для листування:
+            {{
+                contract.buyer.signerInfo.email | 
+                default("<p></p>")
+            }}
+        </td>
+    </tr>
+    <tr>
+        <td>
+            Код ЄДРПОУ:
+            {{
+                contract.suppliers[0].identifier.id | 
+                default("<p></p>")
+            }}
+        </td>
+        <td>
+            Код ЄДРПОУ:
+            {{
+                contract.buyer.identifier.id | 
+                default("<p></p>")
+            }}
+        </td>
+    </tr>
+    <tr>
+        <td>
+            Реквізити для оплати:
+            {{
+                contract.suppliers[0].signerInfo.iban | 
+                default("<p></p>")
+            }}
+        </td>
+        <td>
+            Реквізити для оплати:
+            {{
+                contract.buyer.signerInfo.iban | 
+                default("<p></p>")
+            }}
+        </td>
+    </tr>
+    <tr>
+        <td>
+            Тел./факс: 
+            {{
+                contract.suppliers[0].signerInfo.telephone | 
+                default("<p></p>")
+            }}
+        </td>
+        <td>
+            Тел./факс: 
+            {{
+                contract.buyer.signerInfo.telephone | 
+                default("<p></p>")
+            }}
+        </td>
+    </tr>
+    <tr>
+        <td>
+            Електронна пошта:
+            {{
+                contract.suppliers[0].signerInfo.email | 
+                default("<p></p>")
+            }}
+        </td>
+        <td>Електронна пошта:
+            {{
+                contract.buyer.signerInfo.email| 
+                default("<p></p>")
+            }}
+        </td>
+    </tr>
+    <tr>
+        <td style="border: none; vertical-align: bottom;">
+            <div style="margin-top: 1.5em;">
+                {{ 
+                    contract.suppliers[0].signerInfo.position | 
+                    html_tag("u") | 
+                    default("_________________")
+                }}
+            </div>
+            <div>(посада)</div>
+            <div style="margin-top: 1.5em;">
+                _________________/ __________________
+            </div>
+        </td>
+        <td style="border: none; vertical-align: bottom;">
+            <div style="margin-top: 1.5em;">
+                {{ 
+                    contract.buyer.signerInfo.position | 
+                    html_tag("u") | 
+                    default("_________________")
+                }}
+            </div>
+            <div>(посада)</div>
+            <div style="margin-top: 1.5em;">
+                _________________/ __________________
+            </div>
+        </td>
+    </tr>
+</table>
